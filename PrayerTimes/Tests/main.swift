@@ -60,11 +60,11 @@ check(summer.next(after: lateIsha.addingTimeInterval(-60)).time == lateIsha, "A 
 // A prayer stays on show until the Iqamah wait ends, then the next one takes over.
 let standardWaits: [Prayer: Double] = [.fajr: 25, .dhuhr: 20, .asr: 20, .maghrib: 15, .isha: 20]
 for (prayer, minutes) in standardWaits {
-    check(PrayerSettingsIntent().wait.seconds(after: prayer) == minutes * 60, "\(prayer) does not wait \(minutes) minutes")
+    check(PrayerSettings().wait.seconds(after: prayer) == minutes * 60, "\(prayer) does not wait \(minutes) minutes")
 }
 let sample = cairo.day(DateComponents(year: 2026, month: 12, day: 27))
 for wait in IqamahWait.allCases {
-    let settings = PrayerSettingsIntent()
+    var settings = PrayerSettings()
     settings.wait = wait
     for prayer in Prayer.allCases where prayer.isPrayer {
         let time = sample[prayer], end = time + wait.seconds(after: prayer)

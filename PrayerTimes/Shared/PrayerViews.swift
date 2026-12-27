@@ -15,7 +15,7 @@ struct PrayerSnapshot {
     let accent: Color
     let font: FontChoice
 
-    init(now: Date, settings: PrayerSettingsIntent) {
+    init(now: Date, settings: PrayerSettings) {
         let calculator = settings.calculator
         self.now = now
         self.calculator = calculator

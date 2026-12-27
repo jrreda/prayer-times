@@ -1,21 +1,25 @@
-import AppIntents
 import SwiftUI
-import WidgetKit
 
-enum CalculationMethod: String, AppEnum {
+/// One of the lists in the settings. The raw value is what gets saved.
+protocol Choice: RawRepresentable, CaseIterable, Hashable where RawValue == String, AllCases == [Self] {
+    var label: String { get }
+}
+
+enum CalculationMethod: String, Choice {
     case egyptian, muslimWorldLeague, ummAlQura, karachi, northAmerica, dubai, kuwait, singapore
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Calculation Method"
-    static let caseDisplayRepresentations: [CalculationMethod: DisplayRepresentation] = [
-        .egyptian: "Egypt (official)",
-        .muslimWorldLeague: "Muslim World League",
-        .ummAlQura: "Saudi Arabia (Umm al-Qura)",
-        .karachi: "Pakistan (Karachi)",
-        .northAmerica: "North America (ISNA)",
-        .dubai: "Dubai",
-        .kuwait: "Kuwait",
-        .singapore: "Singapore and Malaysia",
-    ]
+    var label: String {
+        switch self {
+        case .egyptian: "Egypt (official)"
+        case .muslimWorldLeague: "Muslim World League"
+        case .ummAlQura: "Saudi Arabia (Umm al-Qura)"
+        case .karachi: "Pakistan (Karachi)"
+        case .northAmerica: "North America (ISNA)"
+        case .dubai: "Dubai"
+        case .kuwait: "Kuwait"
+        case .singapore: "Singapore and Malaysia"
+        }
+    }
 
     var parameters: MethodParameters {
         switch self {
@@ -31,42 +35,45 @@ enum CalculationMethod: String, AppEnum {
     }
 }
 
-enum AsrMethod: String, AppEnum {
+enum AsrMethod: String, Choice {
     case standard, hanafi
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Asr Method"
-    static let caseDisplayRepresentations: [AsrMethod: DisplayRepresentation] = [
-        .standard: "Standard (Shafi'i, Maliki, Hanbali)",
-        .hanafi: "Hanafi (later)",
-    ]
+    var label: String {
+        switch self {
+        case .standard: "Standard (Shafi'i, Maliki, Hanbali)"
+        case .hanafi: "Hanafi (later)"
+        }
+    }
 }
 
-enum DisplayLanguage: String, AppEnum {
+enum DisplayLanguage: String, Choice {
     case both, english, arabic
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Language"
-    static let caseDisplayRepresentations: [DisplayLanguage: DisplayRepresentation] = [
-        .both: "English and Arabic",
-        .english: "English",
-        .arabic: "العربية",
-    ]
+    var label: String {
+        switch self {
+        case .both: "English and Arabic"
+        case .english: "English"
+        case .arabic: "العربية"
+        }
+    }
 }
 
 /// How long a prayer stays on show after it begins, while people wait for Iqamah.
-enum IqamahWait: String, AppEnum {
+enum IqamahWait: String, Choice {
     case byPrayer = "prayer"
     case off = "0", ten = "10", fifteen = "15", twenty = "20", twentyFive = "25", thirty = "30"
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Wait for Iqamah"
-    static let caseDisplayRepresentations: [IqamahWait: DisplayRepresentation] = [
-        .byPrayer: "20 minutes (Fajr 25, Maghrib 15)",
-        .off: "Off",
-        .ten: "10 minutes",
-        .fifteen: "15 minutes",
-        .twenty: "20 minutes",
-        .twentyFive: "25 minutes",
-        .thirty: "30 minutes",
-    ]
+    var label: String {
+        switch self {
+        case .byPrayer: "20 min (Fajr 25, Maghrib 15)"
+        case .off: "Off"
+        case .ten: "10 minutes"
+        case .fifteen: "15 minutes"
+        case .twenty: "20 minutes"
+        case .twentyFive: "25 minutes"
+        case .thirty: "30 minutes"
+        }
+    }
 
     static let longest: TimeInterval = 30 * 60
 
@@ -81,25 +88,37 @@ enum IqamahWait: String, AppEnum {
 }
 
 /// The font of prayer and city names.
-enum FontChoice: String, AppEnum {
+enum FontChoice: String, Choice {
     case arefRuqaa, reemKufi, rakkas, amiri, gulzar, plain
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Font"
-    static let caseDisplayRepresentations: [FontChoice: DisplayRepresentation] = [
-        .arefRuqaa: "Aref Ruqaa", .reemKufi: "Reem Kufi", .rakkas: "Rakkas",
-        .amiri: "Amiri", .gulzar: "Gulzar", .plain: "Plain",
-    ]
+    var label: String {
+        switch self {
+        case .arefRuqaa: "Aref Ruqaa"
+        case .reemKufi: "Reem Kufi"
+        case .rakkas: "Rakkas"
+        case .amiri: "Amiri"
+        case .gulzar: "Gulzar"
+        case .plain: "Plain"
+        }
+    }
 }
 
 /// The color of the sun and of the prayer it is moving towards.
-enum AccentChoice: String, AppEnum {
+enum AccentChoice: String, Choice {
     case gold, orange, rose, purple, blue, teal, green, white
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Color"
-    static let caseDisplayRepresentations: [AccentChoice: DisplayRepresentation] = [
-        .gold: "Gold", .orange: "Orange", .rose: "Rose", .purple: "Purple",
-        .blue: "Blue", .teal: "Teal", .green: "Green", .white: "White",
-    ]
+    var label: String {
+        switch self {
+        case .gold: "Gold"
+        case .orange: "Orange"
+        case .rose: "Rose"
+        case .purple: "Purple"
+        case .blue: "Blue"
+        case .teal: "Teal"
+        case .green: "Green"
+        case .white: "White"
+        }
+    }
 
     /// All light enough to read on the sky.
     var color: Color {
@@ -116,53 +135,42 @@ enum AccentChoice: String, AppEnum {
     }
 }
 
-struct CityEntity: AppEntity {
-    let id: String
+/// What the app window saves and the widgets read. All widgets share it: macOS only passes settings from its own
+/// Edit Widget panel to apps signed by an Apple developer team.
+struct PrayerSettings: Equatable {
+    var city = City.cairo.id
+    var method = CalculationMethod.egyptian
+    var asr = AsrMethod.standard
+    var language = DisplayLanguage.both
+    var wait = IqamahWait.byPrayer
+    var font = FontChoice.arefRuqaa
+    var accent = AccentChoice.gold
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "City"
-    static let defaultQuery = CityQuery()
+    /// Both apps' entitlements allow this file by name.
+    private static let store = UserDefaults(suiteName: "local.PrayerTimes.settings")!
 
-    var displayRepresentation: DisplayRepresentation {
-        let city = City.named(id)
-        return DisplayRepresentation(title: "\(city.english)", subtitle: "\(city.arabic) · \(city.country)")
+    static func load() -> PrayerSettings {
+        func saved<T: Choice>(_ key: String, or standard: T) -> T {
+            store.string(forKey: key).flatMap(T.init) ?? standard
+        }
+        let standard = PrayerSettings()
+        return PrayerSettings(
+            city: City.named(store.string(forKey: "city")).id,
+            method: saved("method", or: standard.method), asr: saved("asr", or: standard.asr),
+            language: saved("language", or: standard.language), wait: saved("wait", or: standard.wait),
+            font: saved("font", or: standard.font), accent: saved("accent", or: standard.accent))
     }
-}
 
-struct CityQuery: EntityStringQuery {
-    func entities(for identifiers: [String]) async throws -> [CityEntity] {
-        let known = Set(City.all.map(\.id))
-        return identifiers.filter(known.contains).map(CityEntity.init)
+    func save() {
+        let values = [
+            "city": city, "method": method.rawValue, "asr": asr.rawValue, "language": language.rawValue,
+            "wait": wait.rawValue, "font": font.rawValue, "accent": accent.rawValue,
+        ]
+        for (key, value) in values { Self.store.set(value, forKey: key) }
+        Self.store.synchronize() // The widgets read it from another process right away.
     }
 
-    func entities(matching string: String) async throws -> [CityEntity] {
-        City.all.filter {
-            $0.english.localizedStandardContains(string)
-                || $0.arabic.localizedStandardContains(string)
-                || $0.country.localizedStandardContains(string)
-        }.map { CityEntity(id: $0.id) }
-    }
-
-    func suggestedEntities() async throws -> [CityEntity] { City.all.map { CityEntity(id: $0.id) } }
-
-    func defaultResult() async -> CityEntity? { CityEntity(id: City.cairo.id) }
-}
-
-struct PrayerSettingsIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Prayer Times"
-    static let description = IntentDescription("Choose the city and how the times are calculated.")
-
-    @Parameter(title: "City") var city: CityEntity?
-    @Parameter(title: "Method", default: .egyptian) var method: CalculationMethod
-    @Parameter(title: "Asr", default: .standard) var asr: AsrMethod
-    @Parameter(title: "Language", default: .both) var language: DisplayLanguage
-
-    @Parameter(title: "Wait for Iqamah", default: .byPrayer) var wait: IqamahWait
-
-    @Parameter(title: "Font", default: .arefRuqaa) var font: FontChoice
-
-    @Parameter(title: "Color", default: .gold) var accent: AccentChoice
-
-    var selectedCity: City { City.named(city?.id) }
+    var selectedCity: City { City.named(city) }
 
     var calculator: PrayerCalculator {
         PrayerCalculator(
