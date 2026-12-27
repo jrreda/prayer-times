@@ -10,5 +10,12 @@ The next prayer, a countdown and the sun's path, on your Mac desktop and your Ga
 
 Both apps calculate the times on the device and have no internet access. City, calculation method, Asr method, language, Iqamah wait, font and color can be changed. The Cairo times are tested against published timetables.
 
+## Get started
+```
+git clone https://github.com/jrreda/prayer-times.git
+```
+- **Mac:** needs macOS 15 or later and Xcode. Run `PrayerTimes/install.sh`, then add the widget from Edit Widgets.
+- **Watch:** needs a watch with Wear OS 4 or later, plus the Android SDK and JDK 21 on a Mac. Build the app, then run `PrayerTimesWatch/install.sh`. The steps are in the [watch README](PrayerTimesWatch/README.md).
+
 ## Fonts
 Aref Ruqaa, Reem Kufi, Rakkas, Amiri and Gulzar come from Google Fonts, each under the SIL Open Font License. The licenses are next to the fonts in `PrayerTimes/Shared/Fonts`.

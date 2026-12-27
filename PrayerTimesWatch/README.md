@@ -3,6 +3,8 @@
 A tile, a watch face item and vibrating alerts. Times are calculated on the watch, with the same method and cities as the Mac widget. The app has no internet permission.
 
 ## Install
+If there is no `PrayerTimes.apk` in this folder yet, build it first (see Build below).
+
 1. On the watch, open Settings > About watch > Software information and tap Software version until developer mode turns on.
 2. In Settings > Developer options, turn on ADB debugging and Wireless debugging. Use the same Wi-Fi as the Mac.
 3. Run `./install.sh` in Terminal and type in what the watch shows.
@@ -19,4 +21,10 @@ A tile, a watch face item and vibrating alerts. Times are calculated on the watc
 - **Alerts** stay silent in Do Not Disturb, theater and sleep modes.
 
 ## Build
-`./gradlew testDebugUnitTest assembleRelease`, then copy `app/build/outputs/apk/release/app-release.apk` to `PrayerTimes.apk`. The tests compare the times with published Cairo timetables. The app is signed with this Mac's debug key (`~/.android/debug.keystore`); an update must use the same key.
+Needs JDK 21 and the Android SDK in `~/Library/Android/sdk`, with platform 36 and the platform tools.
+```
+export ANDROID_HOME=~/Library/Android/sdk
+./gradlew testDebugUnitTest assembleRelease
+cp app/build/outputs/apk/release/app-release.apk PrayerTimes.apk
+```
+The tests compare the times with published Cairo timetables. The app is signed with this Mac's debug key (`~/.android/debug.keystore`); an update must use the same key.
