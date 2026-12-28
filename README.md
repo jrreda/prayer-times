@@ -1,6 +1,6 @@
 # Prayer Times
 
-The next prayer, a countdown and the sun's path, on your Mac desktop and your Galaxy Watch. Names are in English, Arabic or both.
+The next prayer, a countdown and the sun's path, on your Mac desktop and your Galaxy Watch. The watch app also has a Qibla compass. Names are in English, Arabic or both.
 
 ![The Mac widget at different times of day, in its sizes, fonts, colors and languages](PrayerTimes/preview.png)
 ![The watch tile at different times of day, the prayer list and the font settings](PrayerTimesWatch/watch-preview.png)

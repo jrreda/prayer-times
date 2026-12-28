@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun NameFont.family(context: Context) = FontFamily(typeface(context))
+internal fun NameFont.family(context: Context) = FontFamily(typeface(context))
 
 private fun colors(accent: Color) = ColorScheme(
     primary = accent,
@@ -75,7 +75,7 @@ private fun colors(accent: Color) = ColorScheme(
     onSurfaceVariant = Color(0xFFC3C8DC),
 )
 
-private enum class Page { TIMES, CITY, METHOD, ASR, LANGUAGE, IQAMAH, FONT, COLOR }
+private enum class Page { TIMES, QIBLA, CITY, METHOD, ASR, LANGUAGE, IQAMAH, FONT, COLOR }
 
 @Composable
 private fun App() {
@@ -103,6 +103,7 @@ private fun Pages(settings: Settings, page: Page, change: (Settings) -> Unit, op
     val context = LocalContext.current
     when (page) {
         Page.TIMES -> TimesPage(settings, change, open)
+        Page.QIBLA -> QiblaPage(settings)
         Page.CITY -> ChoicePage("City", City.all, { it.english == settings.cityName }, { it.english }, { it.arabic }) {
             change(settings.copy(cityName = it.english)); open(Page.TIMES)
         }
@@ -161,6 +162,7 @@ private fun TimesPage(settings: Settings, change: (Settings) -> Unit, open: (Pag
                     PrayerRow(settings, prayer, shown, now)
                 }
             }
+            item { Setting("Qibla", "Compass") { open(Page.QIBLA) } }
             item { ListHeader { Text("Settings") } }
             item { Setting("City", settings.cityText) { open(Page.CITY) } }
             item { Setting("Method", settings.method.label) { open(Page.METHOD) } }
@@ -186,7 +188,7 @@ private fun TimesPage(settings: Settings, change: (Settings) -> Unit, open: (Pag
 }
 
 /** Gives a name the same height in every font. Some fonts ask for more than twice as much as others. */
-private fun Modifier.oneLine(size: TextUnit) = layout { measurable, constraints ->
+internal fun Modifier.oneLine(size: TextUnit) = layout { measurable, constraints ->
     val text = measurable.measure(constraints)
     val above = size.roundToPx()
     layout(text.width, above + (size * 0.3f).roundToPx(), mapOf(FirstBaseline to above, LastBaseline to above)) {

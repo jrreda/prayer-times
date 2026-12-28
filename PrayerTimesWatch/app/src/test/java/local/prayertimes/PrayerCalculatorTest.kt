@@ -52,6 +52,35 @@ class PrayerCalculatorTest {
     }
 
     @Test
+    fun qiblaPointsToMakkah() {
+        val expected = mapOf(
+            "Cairo" to 136.1, "London" to 119.0, "New York" to 58.5, "Jakarta" to 295.2, "Istanbul" to 151.6, "Sydney" to 277.5,
+        )
+        for ((name, degrees) in expected) {
+            val city = City.named(name)
+            assertEquals(name, degrees, Qibla.bearing(city.latitude, city.longitude), 0.5)
+        }
+        // Independent check: stepping along that bearing always ends at the Kaaba.
+        for (city in City.all) {
+            var latitude = city.latitude
+            var longitude = city.longitude
+            var steps = 0
+            while (!Qibla.isNear(latitude, longitude) && steps < 3000) {
+                val bearing = Math.toRadians(Qibla.bearing(latitude, longitude))
+                latitude += 10 * Math.cos(bearing) / 111
+                longitude += 10 * Math.sin(bearing) / (111 * Math.cos(Math.toRadians(latitude)))
+                if (longitude > 180) longitude -= 360 else if (longitude < -180) longitude += 360
+                steps++
+            }
+            assertTrue("${city.english} never reaches Makkah", steps < 3000)
+        }
+        assertEquals(listOf("Makkah"), City.all.filter { Qibla.isNear(it.latitude, it.longitude) }.map { it.english })
+        assertEquals(20.0, Qibla.turn(350.0, 10.0), 1e-9)
+        assertEquals(-20.0, Qibla.turn(10.0, 350.0), 1e-9)
+        assertEquals(-20.0, Qibla.turn(730.0, 350.0), 1e-9)
+    }
+
+    @Test
     fun prayerStaysOnShowUntilIqamah() {
         val standard = mapOf(Prayer.FAJR to 25L, Prayer.DHUHR to 20L, Prayer.ASR to 20L, Prayer.MAGHRIB to 15L, Prayer.ISHA to 20L)
         for ((prayer, minutes) in standard) assertEquals(minutes, Settings().wait.after(prayer).toMinutes())
