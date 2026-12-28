@@ -3,7 +3,7 @@
 The next prayer, a countdown and the sun's path, on your Mac desktop and your Galaxy Watch. Names are in English, Arabic or both.
 
 ![The Mac widget at different times of day, in its sizes, fonts, colors and languages](PrayerTimes/preview.png)
-![The watch tile and app](PrayerTimesWatch/watch-preview.png)
+![The watch tile at different times of day, the prayer list and the font settings](PrayerTimesWatch/watch-preview.png)
 
 - **[PrayerTimes](PrayerTimes/README.md)**: a macOS widget in three sizes, made with SwiftUI and WidgetKit.
 - **[PrayerTimesWatch](PrayerTimesWatch/README.md)**: a Wear OS app with a tile, a watch face item and prayer alerts, made with Kotlin.
