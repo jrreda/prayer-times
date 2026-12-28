@@ -12,7 +12,7 @@ import android.graphics.Shader
 import java.time.Duration
 import java.time.Instant
 
-/** The sun's height from before Fajr until after Isha, with a dot at each prayer. */
+/** The sun's height from before Fajr until after Isha, with a dot at each prayer, and at sunrise while it is next. */
 object SunPath {
     fun draw(settings: Settings, accent: Int, now: Instant, width: Int, height: Int, density: Float): Bitmap {
         val calculator = settings.calculator
@@ -66,7 +66,7 @@ object SunPath {
             canvas.drawPath(line(travelled + end), paint(0.95, 2.5f))
         }
 
-        for (prayer in Prayer.entries.filter { it.isPrayer }) {
+        for (prayer in Prayer.entries.filter { it.isPrayer || it == shown.prayer }) {
             val center = point(day[prayer])
             // Cut the line away so each dot reads on its own.
             canvas.drawCircle(center.x, center.y, 6 * density, erase)

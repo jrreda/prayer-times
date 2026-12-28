@@ -61,7 +61,7 @@ class PrayerCalculatorTest {
             for (prayer in Prayer.entries.filter { it.isPrayer }) {
                 val time = day[prayer]
                 val end = time + wait.after(prayer)
-                val following = cairo.next(time)
+                val following = if (prayer == Prayer.FAJR) day[Prayer.SUNRISE] else cairo.next(time).time
                 assertEquals(prayer, settings.shown(time.minusSeconds(1)).prayer)
                 assertEquals(time, settings.nextChange(time.minusSeconds(1)))
                 if (wait != IqamahWait.OFF) {
@@ -71,9 +71,13 @@ class PrayerCalculatorTest {
                         assertEquals(end, settings.nextChange(moment))
                     }
                 }
-                assertEquals(following.time, settings.shown(end).time)
-                assertEquals(following.time, settings.nextChange(end))
+                assertEquals(following, settings.shown(end).time)
+                assertEquals(following, settings.nextChange(end))
             }
+            val sunrise = day[Prayer.SUNRISE]
+            assertEquals(Prayer.SUNRISE, settings.shown(sunrise.minusSeconds(1)).prayer)
+            assertEquals(Prayer.DHUHR, settings.shown(sunrise).prayer)
+            assertEquals(day[Prayer.DHUHR], settings.nextChange(sunrise))
         }
     }
 }

@@ -123,7 +123,7 @@ data class Settings(
         get() = PrayerCalculator(city.latitude, city.longitude, city.zone, method.parameters, asr.shadow)
     val cityText get() = if (language == Language.ARABIC) city.arabic else city.english
 
-    /** The prayer to show: the one that has just begun, or else the next one. */
+    /** What to show: the prayer that has just begun, or else the next one. Between Fajr and Dhuhr, sunrise comes first. */
     fun shown(instant: Instant): NextPrayer {
         val calculator = calculator
         val next = calculator.next(instant)
@@ -131,14 +131,20 @@ data class Settings(
             .takeWhile { it.time <= instant }
             .lastOrNull()
             ?.takeIf { it.time + wait.after(it.prayer) > instant }
-        return began ?: next
+        if (began != null) return began
+        val sunrise = next.day[Prayer.SUNRISE]
+        return if (next.prayer == Prayer.DHUHR && sunrise > instant) {
+            NextPrayer(Prayer.SUNRISE, sunrise, next.day)
+        } else {
+            next
+        }
     }
 
     /** When [shown] will next give a different answer. */
     fun nextChange(instant: Instant): Instant {
-        val next = calculator.next(instant).time
         val shown = shown(instant)
-        return if (shown.time <= instant) minOf(shown.time + wait.after(shown.prayer), next) else next
+        if (shown.time > instant) return shown.time
+        return minOf(shown.time + wait.after(shown.prayer), calculator.next(instant).time)
     }
 
     /** The name in the chosen language. With both languages, English comes first. */

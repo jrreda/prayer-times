@@ -179,7 +179,7 @@ struct PrayerSettings: Equatable {
             asrShadow: asr == .hanafi ? 2 : 1)
     }
 
-    /// The prayer to show: the one that has just begun, or else the next one.
+    /// What to show: the prayer that has just begun, or else the next one. Between Fajr and Dhuhr, sunrise comes first.
     func shown(at instant: Date) -> NextPrayer {
         let calculator = calculator
         var began: NextPrayer?
@@ -188,6 +188,11 @@ struct PrayerSettings: Equatable {
             began = candidate.time + wait.seconds(after: candidate.prayer) > instant ? candidate : nil
             candidate = calculator.next(after: candidate.time)
         }
-        return began ?? candidate
+        if let began { return began }
+        let sunrise = candidate.day[.sunrise]
+        if candidate.prayer == .dhuhr && sunrise > instant {
+            return NextPrayer(prayer: .sunrise, time: sunrise, day: candidate.day)
+        }
+        return candidate
     }
 }

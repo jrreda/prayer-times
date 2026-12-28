@@ -14,7 +14,7 @@ import androidx.wear.watchface.complications.datasource.TimeInterval
 import androidx.wear.watchface.complications.datasource.TimelineEntry
 import java.time.Instant
 
-/** The next prayer and its time, for a slot on the watch face. A prayer that has just begun stays a while. */
+/** The next prayer or sunrise and its time, for a slot on the watch face. A prayer that has just begun stays a while. */
 class PrayerComplicationService : ComplicationDataSourceService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData? =
         data(type, Settings(), NextPrayer(Prayer.MAGHRIB, PREVIEW_TIME, Settings().calculator.next(PREVIEW_TIME).day))

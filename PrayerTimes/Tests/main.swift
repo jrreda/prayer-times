@@ -73,8 +73,12 @@ for wait in IqamahWait.allCases {
             check(settings.shown(at: time).time == time, "\(prayer) disappears when it begins")
             check(settings.shown(at: end - 1).time == time, "\(prayer) disappears before \(wait) ends")
         }
-        check(settings.shown(at: end).time == cairo.next(after: time).time, "\(prayer) stays after \(wait) ends")
+        let following = prayer == .fajr ? sample[.sunrise] : cairo.next(after: time).time
+        check(settings.shown(at: end).time == following, "\(prayer) is not followed by the right time after \(wait)")
     }
+    let sunrise = sample[.sunrise]
+    check(settings.shown(at: sunrise - 1).prayer == .sunrise, "Sunrise is not shown until it comes")
+    check(settings.shown(at: sunrise).prayer == .dhuhr, "Dhuhr is not next from sunrise")
 }
 
 print(failures == 0 ? "All checks passed" : "\(failures) checks failed")

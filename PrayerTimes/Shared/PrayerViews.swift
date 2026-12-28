@@ -8,7 +8,7 @@ struct PrayerSnapshot {
     let language: DisplayLanguage
     /// Today's times. After Isha these are tomorrow's, so the list always contains the prayer shown.
     let day: PrayerDay
-    /// The next prayer, or the one that has just begun.
+    /// The next prayer or sunrise, or the prayer that has just begun.
     let shown: NextPrayer
     let iqamah: TimeInterval
     let calculator: PrayerCalculator
@@ -92,7 +92,7 @@ private struct Highlight: ViewModifier {
     }
 }
 
-/// The sun's height from before Fajr until after Isha, with a dot at each prayer.
+/// The sun's height from before Fajr until after Isha, with a dot at each prayer, and at sunrise while it is next.
 struct SunPathView: View {
     @Environment(\.widgetRenderingMode) private var mode
     let snapshot: PrayerSnapshot
@@ -141,7 +141,7 @@ struct SunPathView: View {
             context.stroke(path(travelled), with: .color(.white.opacity(0.9)), style: stroke)
         }
 
-        for prayer in Prayer.allCases where prayer.isPrayer {
+        for prayer in Prayer.allCases where prayer.isPrayer || prayer == snapshot.shown.prayer {
             let center = point(snapshot.day[prayer])
             // Cut the line away so each dot reads on its own.
             var cut = context
@@ -190,7 +190,7 @@ struct NameText: View {
     }
 }
 
-/// Counts down to the next prayer, or up from one that has just begun.
+/// Counts down to the next prayer or sunrise, or up from one that has just begun.
 struct CountdownView: View {
     let snapshot: PrayerSnapshot
     let size: CGFloat
